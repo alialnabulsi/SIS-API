@@ -4,6 +4,32 @@ SIS API is an independent, secure REST API for verifying existing university-mem
 
 The SIS remains the source of truth for university identities, credentials, roles, campuses, programs, departments, and faculties. Balamandian owns its application accounts, first-time email OTP flow, sessions, and application-specific authorization.
 
+The authenticated service endpoints `GET /api/v1/catalog/departments` and `GET /api/v1/catalog/courses` return up to 80 records and a `data.next` cursor. Pass that cursor as `after` for the next page. Departments include `id`, `code`, `name` and `faculty`. Courses include `code`, `name` and `departmentIds` from the programs that offer them. These read-only endpoints use the existing service bearer key and return academic catalog data only.
+
+### Academic catalog seed and Render rollout
+
+`database/seeds/uob-academic-catalog.sql` is a curated starter subset of the published Computer Science and Mathematics bachelor programs. It adds seven courses and eight program-course links, including shared Probability (`MATH 246`). Faculty, department and program codes in the seed are SIS bootstrap identifiers. The seed reuses matching existing records and retains their identifiers, titles and classifications. An ambiguous match or an organizational key collision rolls back the seed. This is a program catalog subset. Term offerings, prerequisites, enrollments and identities remain under the existing SIS workflows. The separate `npm run seed:dev` command and Balamandian demo catalog contain fictional fixtures. [University of Balamand undergraduate catalog, sections 4.6 and 4.17](https://balamand.edu.lb/Style%20Library/PDFs/Catalogue/FASUndergrad.pdf)
+
+After rollout approval, select the existing SIS PostgreSQL database in Render. From the SIS-API checkout, set `PGHOST`, `PGPORT`, `PGDATABASE` and `PGUSER` from its external connection details and supply the password privately when `psql` prompts. Use the catalog table owner for this one-time maintenance command. The seed locks the five catalog tables briefly to serialize concurrent writes. From PowerShell run the following against the existing SIS schema. [Render PostgreSQL connections](https://render.com/docs/postgresql-creating-connecting#external-connections) · [PostgreSQL lock privileges](https://www.postgresql.org/docs/18/sql-lock.html)
+
+```powershell
+$env:PGSSLMODE = 'require'
+psql --no-psqlrc -v ON_ERROR_STOP=1 -f database/seeds/uob-academic-catalog.sql
+```
+
+After the reviewed SIS revision is available in the existing service's linked repository, deploy it using **Manual Deploy → Deploy a specific commit**, or run the following with the existing Render service ID and reviewed commit SHA. Keep the current database connection and SIS service key. [Render manual deploys](https://render.com/docs/deploys#manual-deploys)
+
+```powershell
+render deploys create $env:RENDER_SIS_SERVICE_ID --commit $env:RENDER_SIS_COMMIT_SHA --wait
+```
+
+With `SIS_BASE_URL` set to the current service HTTPS origin and the existing service key loaded privately, verify both routes. Run `npm run db:migrate` and `npm run academic:sync` from the Balamandian-API checkout to import them into its separately configured database.
+
+```powershell
+curl.exe --fail-with-body -sS -H "Authorization: Bearer $env:SIS_SERVICE_API_KEY" "$env:SIS_BASE_URL/api/v1/catalog/departments"
+curl.exe --fail-with-body -sS -H "Authorization: Bearer $env:SIS_SERVICE_API_KEY" "$env:SIS_BASE_URL/api/v1/catalog/courses"
+```
+
 ## System Architecture
 
 ![SIS System Architecture](docs/assets/system-architecture.svg)
