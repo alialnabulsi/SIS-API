@@ -194,6 +194,10 @@ Student profiles include the primary campus and zero or more programs. Each prog
 
 Validation errors may also include a `details` array.
 
+### Academic endpoints
+
+The service-authenticated academic routes expose semesters, raw student grades and owner-scoped Scheduler snapshots. See the [academic HTTP endpoints and Scheduler configuration](docs/academic-endpoints.md).
+
 ## Error Handling
 
 | HTTP status | Error code | When returned |
