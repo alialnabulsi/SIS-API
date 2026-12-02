@@ -9,6 +9,7 @@
     "dev": "node --watch src/server.js",
     "db:check": "node scripts/db-check.js",
     "seed:dev": "node scripts/seed-development.js",
+    "seed:expo": "node scripts/seed-expo.js",
     "test": "node --test"
   },
   "dependencies": {

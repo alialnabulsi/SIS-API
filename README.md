@@ -30,6 +30,10 @@ curl.exe --fail-with-body -sS -H "Authorization: Bearer $env:SIS_SERVICE_API_KEY
 curl.exe --fail-with-body -sS -H "Authorization: Bearer $env:SIS_SERVICE_API_KEY" "$env:SIS_BASE_URL/api/v1/catalog/courses"
 ```
 
+### Expo database seed
+
+Run the repeatable Expo seeder using the [Expo setup and manifest contract](docs/expo-seed.md).
+
 ## System Architecture
 
 ![SIS System Architecture](docs/assets/system-architecture.svg)
