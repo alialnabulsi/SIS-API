@@ -28,7 +28,6 @@ From SIS-API, install the locked dependencies with npm ci. Use the existing Post
 For the approved hosted Expo SIS target, run the following in PowerShell. Use the target's database URL and its expected exact database name. The URL should allow the application's SSL settings to apply.
 
 ```powershell
-Set-Location 'C:\Users\user\Desktop\Projects\SIS-API'
 $env:DATABASE_URL = [System.Net.NetworkCredential]::new('', (Read-Host 'Expo SIS database URL' -AsSecureString)).Password
 $env:DB_SSL = 'true'
 $env:DB_SSL_REJECT_UNAUTHORIZED = 'true'
